@@ -1,8 +1,13 @@
 package com.example.events_movie_booking_system.service;
 import com.example.events_movie_booking_system.dto.EventResponseDTO;
+import com.example.events_movie_booking_system.dto.OrganizerDTO;
 import com.example.events_movie_booking_system.entity.Event;
 import com.example.events_movie_booking_system.repository.EventRepository;
 import lombok.RequiredArgsConstructor;
+import com.example.events_movie_booking_system.entity.User;
+import com.example.events_movie_booking_system.repository.UserRepository;
+
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,6 +18,7 @@ import java.util.stream.Collectors;
 public class EventService {
 
     private final EventRepository eventRepository;
+    private final UserRepository userRepository; 
 
     public Event createEvent(Event event) {
         event.setApproved(false); // admin approval later
@@ -36,16 +42,26 @@ public class EventService {
         eventRepository.deleteById(id);
     }
 
-    public EventResponseDTO mapToDTO(Event event) {
+    private EventResponseDTO mapToDTO(Event event) {
+
+    OrganizerDTO organizerDTO = new OrganizerDTO(
+            event.getOrganizer().getId(),
+            event.getOrganizer().getName(),
+            event.getOrganizer().getEmail()
+    );
+
     return new EventResponseDTO(
-        event.getId(),
-        event.getTitle(),
-        event.getDescription(),
-        event.getLocation(),
-        event.getEventDate(),
-        event.getPrice()
+            event.getId(),
+            event.getTitle(),
+            event.getDescription(),
+            event.getLocation(),
+            event.getEventDate(),
+            event.getPrice(),
+            event.getApproved(),
+            organizerDTO
     );
 }
+
 
 public List<EventResponseDTO> getEventsByOrganizer(Long organizerId) {
 
@@ -76,5 +92,19 @@ public void approveEvent(Long eventId) {
     eventRepository.save(event);
 }
 
+public List<EventResponseDTO> getMyEvents() {
 
+    String email = SecurityContextHolder
+            .getContext()
+            .getAuthentication()
+            .getName();
+
+    User organizer = userRepository.findByEmail(email)
+            .orElseThrow(() -> new RuntimeException("Organizer not found"));
+
+    return eventRepository.findByOrganizerId(organizer.getId())
+            .stream()
+            .map(this::mapToDTO)
+            .toList();
+}
 }

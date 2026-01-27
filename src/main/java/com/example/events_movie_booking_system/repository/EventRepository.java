@@ -8,4 +8,5 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     List<Event> findByApprovedTrue();
     List<Event> findByApprovedFalse();
     
+
 }

@@ -6,8 +6,8 @@ import java.time.LocalDateTime;
 
 @Getter
 @Setter
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 public class EventResponseDTO {
 
     private Long id;
@@ -16,4 +16,7 @@ public class EventResponseDTO {
     private String location;
     private LocalDateTime eventDate;
     private Double price;
+    private Boolean approved;
+
+    private OrganizerDTO organizer; 
 }
